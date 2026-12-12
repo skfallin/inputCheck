@@ -1,134 +1,277 @@
-# InputCheck
+<a id="readme-top"></a>
 
-[![Windows 10 x64](https://img.shields.io/badge/Windows-10%20x64-0078D6)](https://github.com/skfallin/inputCheck)
-[![Portable](https://img.shields.io/badge/portable-distribution-2ea44f)](https://github.com/skfallin/inputCheck)
-[![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
-[![Build portable Windows executable](https://github.com/skfallin/inputCheck/actions/workflows/build-windows.yml/badge.svg)](https://github.com/skfallin/inputCheck/actions/workflows/build-windows.yml)
+<!-- PROJECT SHIELDS -->
+[![Contributors][contributors-shield]][contributors-url]
+[![Forks][forks-shield]][forks-url]
+[![Stargazers][stars-shield]][stars-url]
+[![Issues][issues-shield]][issues-url]
+[![MIT License][license-shield]][license-url]
+[![Build][build-shield]][build-url]
 
-**InputCheck** is a portable keyboard and mouse tester for Windows 10 x64 laptops, especially older or offline machines where installing runtimes and packages is inconvenient or impossible. Copy only `InputCheck.exe`, launch it by double-clicking, keep the window in the foreground, and test the hardware.
+<!-- PROJECT HEADER -->
+<br />
+<div align="center">
+  <h3 align="center">InputCheck</h3>
 
-## Why it exists
+  <p align="center">
+    Portable, zero-dependency keyboard and mouse tester for Windows 10 x64.
+    <br />
+    <a href="https://github.com/skfallin/inputCheck/releases/latest"><strong>Download Latest Release »</strong></a>
+    <br />
+    <br />
+    <a href="https://github.com/skfallin/inputCheck/actions/workflows/build-windows.yml">CI Builds</a>
+    &middot;
+    <a href="https://github.com/skfallin/inputCheck/issues/new?labels=bug">Report Bug</a>
+    &middot;
+    <a href="https://github.com/skfallin/inputCheck/issues/new?labels=enhancement">Request Feature</a>
+  </p>
+</div>
 
-A quick diagnosis must distinguish a stuck key, dead key, or one that produces phantom events from a layout, driver, or firmware issue. On an older laptop, however, installing test software, a modern browser, or extra dependencies can be the main problem. InputCheck provides an immediate, local view of the events that Windows receives from the keyboard and mouse, with no installer, administrator privileges, network, or configuration files.
+<!-- TABLE OF CONTENTS -->
+<details>
+  <summary>Table of Contents</summary>
+  <ol>
+    <li>
+      <a href="#about-the-project">About The Project</a>
+      <ul>
+        <li><a href="#built-with">Built With</a></li>
+      </ul>
+    </li>
+    <li>
+      <a href="#getting-started">Getting Started</a>
+      <ul>
+        <li><a href="#prerequisites">Prerequisites</a></li>
+        <li><a href="#installation">Installation</a></li>
+      </ul>
+    </li>
+    <li><a href="#usage">Usage</a></li>
+    <li><a href="#roadmap">Roadmap</a></li>
+    <li><a href="#contributing">Contributing</a></li>
+    <li><a href="#license">License</a></li>
+    <li><a href="#contact">Contact</a></li>
+    <li><a href="#acknowledgments">Acknowledgments</a></li>
+  </ol>
+</details>
 
-It is not a keylogger, remapping software, or an automated testing program: it is a manual tool for checking the physical input that Windows exposes to the active window.
+<!-- ABOUT THE PROJECT -->
+## About The Project
 
-## Features
+**InputCheck** is a portable keyboard and mouse tester for Windows 10 x64 laptops, aimed at older or offline machines where installing runtimes, browsers, or packages is inconvenient or impossible. Copy `InputCheck.exe`, double-click it, keep the window in the foreground, and test the hardware.
 
-- Full 105-key ISO keyboard display, including arrow keys, numeric keypad, distinct numpad `Enter`, and left/right modifiers (`Ctrl`, `Alt`, `Shift`, `Win`).
-- Media and system keys exposed by Windows, such as volume, play/pause, browser, mail, and sleep.
-- Press and release state; an active key or button is highlighted in the display.
-- For controls without a keycap in the layout, a symbolic log of virtual key and scan code, without turning them into typed text.
-- Mouse with left, right, middle, `X1`, and `X2` buttons; relative movement, absolute position when reported by the device, and vertical and horizontal wheel input.
-- In-memory event log limited to 200 lines, with the **PULISCI LOG** (“Clear Log”) action.
+When diagnosing hardware, you need to distinguish a stuck key, dead key, or phantom event from a layout, driver, or firmware issue. InputCheck gives an immediate, local view of the events Windows delivers to the active window, with no installer, administrator privileges, account, network access, or configuration files.
 
-## Quick start on the laptop being checked
+It is a manual diagnostic tool, not a keylogger, key remapper, or automated test runner.
 
-1. Get `InputCheck.exe` from the GitHub Actions build artifact, or create one on the development computer.
-2. Copy **only** `InputCheck.exe` to the laptop being checked and open it by double-clicking.
-3. Keep the window in the foreground. Capture is intentionally limited to the active window.
-4. Press and release every key, then test mouse buttons, wheels, and movement. Green indicates a press; amber highlights recent movement or wheel data.
-5. Check the log for events with no corresponding graphical control, and clear it with **PULISCI LOG** (“Clear Log”) or `Ctrl+L`.
+### Key Features
 
-`Esc` is ignored to avoid accidentally closing the test; use `Alt+F4` to close the window. When focus is lost, InputCheck clears press states and does not process input in the background.
+* Full 105-key ISO keyboard display, including arrow keys, numeric keypad, distinct numpad `Enter`, and left/right modifiers (`Ctrl`, `Alt`, `Shift`, `Win`).
+* Media and system keys exposed by Windows (volume, play/pause, browser, mail, sleep, and similar controls).
+* Real-time press and release state with visual highlighting on active keys and buttons.
+* Symbolic log of virtual key (`VK`) and scan codes for controls without a keycap in the layout, without converting them into typed text.
+* Mouse testing for left, right, middle, `X1`, and `X2` buttons, relative movement, absolute position (when reported by the device), and vertical/horizontal scroll wheels.
+* In-memory event log capped at 200 lines, cleared with **PULISCI LOG** ("Clear Log") or `Ctrl+L`.
 
-## Lightweight and portable
+### Lightweight and Portable
 
-The application is written in native Unicode C++20 for Win32. It receives input through Raw Input and draws with double-buffered User32/GDI. It uses no framework, web engine, background threads, or external application libraries.
+InputCheck is written in native Unicode C++20 for Win32. It reads events via Raw Input and renders with double-buffered User32/GDI, using no UI framework, web engine, background threads, or third-party application libraries.
 
-The local MinGW-w64 artifact observed during this preparation is approximately **228 KB**; its size is not guaranteed and can vary with the compiler, linker, and build options. The canonical distribution path is instead MSVC Release with the static `/MT` CRT.
+"Portable" does not mean the executable loads zero DLLs: it links against standard system DLLs and API sets already included in Windows. It means the tested machine needs no separate VC++ Redistributable, .NET, WebView2, Tauri, or other runtime.
 
-“Portable” does not mean the executable uses no DLLs: it uses the system DLLs and API sets provided by Windows. It means the computer being tested does not need a separate VC++ Redistributable, .NET, WebView2, Tauri, or other application runtimes installed.
+The canonical distribution is an MSVC Release x64 build with the static `/MT` CRT (`InputCheck.exe` in `v1.0.0` is ~156 KB). A local MinGW-w64 build is around 228 KB; exact binary size varies with compiler, linker, and build flags.
 
-## Privacy and security
+### Privacy and Security
 
-- The log keeps symbolic control names and `VK`/scan codes for unknown controls, not the contents of typed characters.
-- The foreground gate prevents input processing while the window is inactive; losing focus clears the displayed states.
-- It uses no global hooks, persistence, network, telemetry, elevation, or configuration files.
-- The log stays in memory and is limited to 200 lines; it is lost when the application closes.
+* The log records symbolic control names and `VK`/scan codes for unknown controls, never typed character content.
+* A foreground gate blocks input processing while the window is inactive; losing focus clears all displayed press states.
+* No global hooks, persistence, network calls, telemetry, elevation, or configuration files.
+* The 200-line log lives strictly in memory and is discarded when the window closes.
 
-## Requirements and compatibility
+### Requirements, Compatibility, and Hardware Limitations
 
-- Windows 10 x64. Support and distributions for other architectures or operating systems are not claimed.
-- Interface designed for DPI from 100% to 200%. `GetDpiForWindow` is resolved dynamically and uses a device-context-based fallback for early Windows 10 versions.
-- The executable is unsigned. SmartScreen may show a warning: verify the source and checksum before running it.
+* **OS:** Windows 10 x64. Other architectures and operating systems are not supported.
+* **DPI:** Designed for 100% to 200% scaling. `GetDpiForWindow` is resolved dynamically, with a device-context fallback for early Windows 10 builds.
+* **SmartScreen:** The executable is unsigned, so Windows SmartScreen may show a warning. Verify the source and SHA-256 checksum before running it.
+* **Hardware/firmware:** `Fn` and certain OEM keys handled solely by firmware may not emit Windows events and cannot be detected reliably. Device behavior, BIOS/firmware, and drivers can affect results, so physical testing on the target Windows laptop remains necessary.
 
-### Real hardware limitations
-
-Fn and certain OEM keys handled exclusively by firmware may not generate events for Windows and therefore cannot be detected reliably. Even for exposed controls, device behavior, BIOS/firmware, and drivers can change the result. A physical test on the relevant Windows laptop remains necessary.
-
-## Download and distribution
-
-Generated binaries are intentionally excluded from Git: a clone does not contain `dist/InputCheck.exe`. After a push or pull request, GitHub Actions runs the [Build portable Windows executable](https://github.com/skfallin/inputCheck/actions/workflows/build-windows.yml) workflow, produces an MSVC Release x64 build, and attaches `InputCheck.exe` together with `InputCheck.exe.sha256`.
-
-To download them, open the repository’s **Actions** tab, choose a completed workflow run, scroll to **Artifacts**, and download `InputCheck-windows-x64`. No GitHub Release is claimed or published. Developers can generate their own local `dist/InputCheck.exe` using the following procedures.
-
-## Building (development computer only)
-
-Build tools are required only on the developer’s machine, not on the laptop being tested. Windows 10/11, Visual Studio or Visual Studio Build Tools with the Desktop C++ workload, and the Windows SDK are required.
-
-### Canonical MSVC path
-
-From an **x64 Native Tools Command Prompt for Visual Studio**:
-
-```bat
-build-msvc.bat
-```
-
-The script uses `cl` and `rc`, builds with `/MT`, and writes `dist\InputCheck.exe`.
-
-Alternatively, CMake requires MSVC and an x64 configuration:
-
-```bat
-cmake -S . -B build -A x64
-cmake --build build --config Release
-```
-
-`CMakeLists.txt` sets `MultiThreaded` (`/MT`) for Release; the result is `dist\InputCheck.exe` at the project root.
-
-### Reproducing the existing MinGW-w64 artifact
-
-This path reproduces the type of local artifact with an already installed x64 MinGW-w64 cross-toolchain, including the manifest as a resource. It is not the canonical CI path.
-
-```sh
-mkdir -p build-mingw dist
-x86_64-w64-mingw32-windres -I src src/resources.rc -O coff -o build-mingw/InputCheck.res
-x86_64-w64-mingw32-g++ -std=c++20 -DUNICODE -D_UNICODE -DWIN32_LEAN_AND_MEAN -DNOMINMAX -DWINVER=0x0A00 -D_WIN32_WINNT=0x0A00 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror -municode -mwindows -static -static-libgcc -static-libstdc++ src/main.cpp build-mingw/InputCheck.res -o dist/InputCheck.exe -luser32 -lgdi32
-```
-
-## Verifying the checksum
-
-For the CI artifact, compare the obtained digest with the contents of `InputCheck.exe.sha256` downloaded with the executable.
-
-PowerShell:
-
-```powershell
-Get-FileHash .\InputCheck.exe -Algorithm SHA256
-```
-
-Unix/macOS, if the file has been copied locally:
-
-```sh
-shasum -a 256 InputCheck.exe
-```
-
-## Architecture and repository layout
+### Repository Layout
 
 | Path | Role |
 | --- | --- |
-| `src/main.cpp` | Win32 window, Raw Input, key normalization, state, and GDI rendering. |
-| `src/resources.rc`, `src/resource.h`, `src/app.manifest` | Application resources and manifest. |
-| `CMakeLists.txt` | CMake build constrained to Windows, MSVC, and x64 with a static CRT. |
-| `build-msvc.bat` | Direct, reproducible MSVC build. |
-| `.github/workflows/build-windows.yml` | Windows CI: Release build, SHA-256, and downloadable artifact. |
-| `README.md` | Usage, limitations, distribution, and development procedures. |
+| `src/main.cpp` | Win32 window, Raw Input handling, key normalization, state, and GDI rendering. |
+| `src/resources.rc`, `src/resource.h`, `src/app.manifest` | Application resources and PerMonitorV2 DPI manifest. |
+| `CMakeLists.txt` | CMake configuration enforcing Windows, MSVC, x64, and static CRT (`/MT`). |
+| `build-msvc.bat` | Direct MSVC build script using `cl` and `rc`. |
+| `.github/workflows/build-windows.yml` | Windows CI workflow: Release build, SHA-256 checksum, and downloadable artifact. |
+| `README.md` | Usage, limitations, distribution, and build instructions. |
 
-## CI, contributions, and testing
+### Built With
 
-CI runs on pushes and pull requests: it configures CMake x64 on Windows, builds Release, creates the SHA-256, and fails if the executable is missing before the artifact upload.
+* [![C++20][Cpp-badge]][Cpp-url]
+* [![Win32 API][Win32-badge]][Win32-url]
+* [![CMake][CMake-badge]][CMake-url]
+* [![GitHub Actions][GHA-badge]][GHA-url]
 
-To contribute, keep the app native and portable, try an MSVC Release build, and manually verify the keyboard/mouse on a real Windows 10 x64 PC when the change concerns input or rendering. The current validation status is: **strict cross-compilation, imports, resources, and checksum checks passed; no Windows hardware runtime test was run in this environment.**
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
+<!-- GETTING STARTED -->
+## Getting Started
+
+You can download a ready-to-run `InputCheck.exe` or compile it yourself on a development machine.
+
+### Prerequisites
+
+* **Target laptop (running the app):** Windows 10 x64. No installer or extra runtimes required.
+* **Development computer (building from source):**
+  * Windows 10 or Windows 11
+  * Visual Studio or Visual Studio Build Tools with the **Desktop development with C++** workload
+  * Windows SDK (for `rc.exe`)
+  * CMake 3.20+ (optional, if building with CMake instead of `build-msvc.bat`)
+
+### Installation
+
+#### Option 1: Download Prebuilt Binary
+
+Generated binaries are excluded from Git (`.gitignore`), so cloning the repository does not include `dist/InputCheck.exe`.
+
+1. Download `InputCheck.exe` and `InputCheck.exe.sha256` from [GitHub Releases](https://github.com/skfallin/inputCheck/releases/latest).
+   Alternatively, open the [Actions](https://github.com/skfallin/inputCheck/actions/workflows/build-windows.yml) tab, select a completed run, and download the `InputCheck-windows-x64` artifact.
+2. Verify the SHA-256 checksum against `InputCheck.exe.sha256`.
+
+   PowerShell:
+   ```powershell
+   Get-FileHash .\InputCheck.exe -Algorithm SHA256
+   ```
+
+   macOS / Linux:
+   ```sh
+   shasum -a 256 InputCheck.exe
+   ```
+
+3. Copy only `InputCheck.exe` to the Windows 10 x64 machine you want to test and double-click it to launch.
+
+#### Option 2: Build from Source (Development Computer Only)
+
+1. Clone the repository:
+   ```sh
+   git clone https://github.com/skfallin/inputCheck.git
+   cd inputCheck
+   ```
+2. **Canonical MSVC script:** open an **x64 Native Tools Command Prompt for Visual Studio** and run:
+   ```bat
+   build-msvc.bat
+   ```
+   This invokes `rc` and `cl` with `/MT` and writes `dist\InputCheck.exe`.
+
+3. **Alternative CMake build (MSVC x64):**
+   ```bat
+   cmake -S . -B build -A x64
+   cmake --build build --config Release
+   ```
+   `CMakeLists.txt` configures `MultiThreaded` (`/MT`) for Release and outputs `dist\InputCheck.exe` at the repository root.
+
+4. **Optional MinGW-w64 cross-build (non-canonical):** if you have an x64 MinGW-w64 cross-toolchain installed, you can reproduce the local cross-compiled artifact (including the embedded manifest) with:
+   ```sh
+   mkdir -p build-mingw dist
+   x86_64-w64-mingw32-windres -I src src/resources.rc -O coff -o build-mingw/InputCheck.res
+   x86_64-w64-mingw32-g++ -std=c++20 -DUNICODE -D_UNICODE -DWIN32_LEAN_AND_MEAN -DNOMINMAX -DWINVER=0x0A00 -D_WIN32_WINNT=0x0A00 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror -municode -mwindows -static -static-libgcc -static-libstdc++ src/main.cpp build-mingw/InputCheck.res -o dist/InputCheck.exe -luser32 -lgdi32
+   ```
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+<!-- USAGE EXAMPLES -->
+## Usage
+
+1. Copy `InputCheck.exe` to the laptop being tested and open it by double-clicking.
+2. Keep the InputCheck window in the foreground. Input capture is intentionally restricted to the active window.
+3. Press and release every key on the keyboard, then test mouse buttons (`Left`, `Right`, `Middle`, `X1`, `X2`), vertical/horizontal scroll wheels, and pointer movement.
+   * **Green** indicates an active press.
+   * **Amber** highlights recent movement or scroll wheel activity.
+4. Check the event log for keys or controls that have no matching keycap in the layout.
+5. Clear the log with the **PULISCI LOG** ("Clear Log") button or `Ctrl+L`.
+6. Close the window with `Alt+F4`. `Esc` is intentionally ignored to prevent closing the test by mistake.
+
+When the window loses focus, InputCheck clears active press states and stops processing input until it regains focus.
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+<!-- ROADMAP -->
+## Roadmap
+
+- [x] Native C++20 Win32 portable executable with static CRT (`/MT`)
+- [x] 105-key ISO keyboard layout, media/system keys, and mouse/wheel diagnostics via Raw Input
+- [x] PerMonitorV2 DPI scaling (100% to 200%) with fallback for early Windows 10 builds
+- [x] Automated Windows x64 Release CI workflow with SHA-256 checksums and GitHub Releases (`v1.0.0`)
+
+See the [open issues](https://github.com/skfallin/inputCheck/issues) for a full list of proposed features and known issues.
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+<!-- CONTRIBUTING -->
+## Contributing
+
+Contributions are welcome. Keep the application native, lightweight, and portable without adding external runtimes or dependencies.
+
+* Verify your changes with an MSVC Release x64 build (`build-msvc.bat` or CMake).
+* Manually test keyboard and mouse input on a real Windows 10 x64 machine when changing input handling or GDI rendering.
+* CI automatically runs on every push and pull request: it configures CMake x64 on Windows, builds Release, generates `InputCheck.exe.sha256`, and uploads the artifact.
+
+1. Fork the Project
+2. Create your Feature Branch (`git checkout -b feature/AmazingFeature`)
+3. Commit your Changes (`git commit -m 'Add some AmazingFeature'`)
+4. Push to the Branch (`git push origin feature/AmazingFeature`)
+5. Open a Pull Request
+
+### Top contributors:
+
+<a href="https://github.com/skfallin/inputCheck/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=skfallin/inputCheck" alt="contrib.rocks image" />
+</a>
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+<!-- LICENSE -->
 ## License
 
-InputCheck is distributed under the license in [`LICENSE`](LICENSE).
+Distributed under the MIT License. See [`LICENSE`](LICENSE) for more information.
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+<!-- CONTACT -->
+## Contact
+
+* GitHub: [@skfallin](https://github.com/skfallin)
+* Website: [https://torinz.it](https://torinz.it)
+* Project Link: [https://github.com/skfallin/inputCheck](https://github.com/skfallin/inputCheck)
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+<!-- ACKNOWLEDGMENTS -->
+## Acknowledgments
+
+* [Microsoft Win32 Raw Input Documentation](https://learn.microsoft.com/en-us/windows/win32/inputdev/raw-input)
+* [Best-README-Template](https://github.com/othneildrew/Best-README-Template)
+* [Img Shields](https://shields.io)
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+<!-- MARKDOWN LINKS & IMAGES -->
+[contributors-shield]: https://img.shields.io/github/contributors/skfallin/inputCheck.svg?style=for-the-badge
+[contributors-url]: https://github.com/skfallin/inputCheck/graphs/contributors
+[forks-shield]: https://img.shields.io/github/forks/skfallin/inputCheck.svg?style=for-the-badge
+[forks-url]: https://github.com/skfallin/inputCheck/network/members
+[stars-shield]: https://img.shields.io/github/stars/skfallin/inputCheck.svg?style=for-the-badge
+[stars-url]: https://github.com/skfallin/inputCheck/stargazers
+[issues-shield]: https://img.shields.io/github/issues/skfallin/inputCheck.svg?style=for-the-badge
+[issues-url]: https://github.com/skfallin/inputCheck/issues
+[license-shield]: https://img.shields.io/github/license/skfallin/inputCheck.svg?style=for-the-badge
+[license-url]: https://github.com/skfallin/inputCheck/blob/main/LICENSE
+[build-shield]: https://img.shields.io/github/actions/workflow/status/skfallin/inputCheck/build-windows.yml?style=for-the-badge&label=build
+[build-url]: https://github.com/skfallin/inputCheck/actions/workflows/build-windows.yml
+[Cpp-badge]: https://img.shields.io/badge/C%2B%2B20-00599C?style=for-the-badge&logo=cplusplus&logoColor=white
+[Cpp-url]: https://isocpp.org/
+[Win32-badge]: https://img.shields.io/badge/Win32_API-0078D6?style=for-the-badge&logo=windows&logoColor=white
+[Win32-url]: https://learn.microsoft.com/en-us/windows/win32/
+[CMake-badge]: https://img.shields.io/badge/CMake-064F8C?style=for-the-badge&logo=cmake&logoColor=white
+[CMake-url]: https://cmake.org/
+[GHA-badge]: https://img.shields.io/badge/GitHub_Actions-2088FF?style=for-the-badge&logo=github-actions&logoColor=white
+[GHA-url]: https://github.com/features/actions
